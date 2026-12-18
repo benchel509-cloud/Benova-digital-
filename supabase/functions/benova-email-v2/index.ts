@@ -15,7 +15,7 @@ const cors = {
 };
 
 const db = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
-  auth: { persistSession: false, autoRefreshToken: false }
+  auth: { persistSession: false, autoRefreshToken: false },
 });
 
 function esc(value: unknown) {
@@ -27,14 +27,16 @@ function esc(value: unknown) {
 function response(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...cors, "Content-Type": "application/json" }
+    headers: { ...cors, "Content-Type": "application/json" },
   });
 }
 
 function emailContent(type: string, order: any, reason?: string) {
   const d = order.order_details ?? {};
   const ref = esc(order.reference);
-  const service = esc(d.service_name || d.service || d.product_name || "Sèvis dijital");
+  const service = esc(
+    d.service_name || d.service || d.product_name || "Sèvis dijital"
+  );
   const amount = `${esc(order.amount_htg ?? "—")} HTG`;
 
   const titles: Record<string, string> = {
@@ -61,7 +63,7 @@ function emailContent(type: string, order: any, reason?: string) {
   return {
     subject: title,
     html,
-    text: `${title}\n${message}\nReferans: ${ref}\nSèvis: ${service}\nMontan: ${amount}`
+    text: `${title}\n${message}\nReferans: ${ref}\nSèvis: ${service}\nMontan: ${amount}`,
   };
 }
 
@@ -70,21 +72,22 @@ async function sendOne(to: string, type: string, order: any, reason?: string) {
 
   const mail = emailContent(type, order, reason);
   const idempotency = `${type}-${order.reference}-${to}`
-    .replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 200);
+    .replace(/[^a-zA-Z0-9._-]/g, "-")
+    .slice(0, 200);
 
   const sent = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${RESEND_API_KEY}`,
       "Content-Type": "application/json",
-      "Idempotency-Key": idempotency
+      "Idempotency-Key": idempotency,
     },
     body: JSON.stringify({
       from: FROM,
       to: [to],
       subject: mail.subject,
       html: mail.html,
-      text: mail.text
+      text: mail.text,
     }),
   });
 
@@ -93,7 +96,8 @@ async function sendOne(to: string, type: string, order: any, reason?: string) {
 }
 
 async function getOrderByReference(reference: string) {
-  const { data, error } = await db.from("orders")
+  const { data, error } = await db
+    .from("orders")
     .select("id,reference,customer_id,amount_usd,amount_htg,payment_method,status,order_details")
     .eq("reference", reference)
     .maybeSingle();
@@ -110,7 +114,7 @@ async function guestAuthorized(reference: string, secret: string) {
 
   const { data, error } = await db.rpc("get_guest_order_bvd", {
     p_reference: reference,
-    p_guest_secret: secret
+    p_guest_secret: secret,
   });
 
   if (error || !data || (Array.isArray(data) && data.length === 0)) {
@@ -129,9 +133,13 @@ async function ownerAuthorized(req: Request) {
   }
 
   const { data, error } = await db.auth.getUser(token);
-  if (error || !data.user) throw new Error("Sesyon administratè a ekspire.");
 
-  const { data: role, error: roleError } = await db.from("user_roles")
+  if (error || !data.user) {
+    throw new Error("Sesyon administratè a ekspire.");
+  }
+
+  const { data: role, error: roleError } = await db
+    .from("user_roles")
     .select("role")
     .eq("user_id", data.user.id)
     .maybeSingle();
@@ -142,13 +150,19 @@ async function ownerAuthorized(req: Request) {
 }
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: cors });
+  }
+
   if (req.method !== "POST") {
     return response({ success: false, error: "Method not allowed" }, 405);
   }
 
   if (!SUPABASE_URL || !SERVICE_ROLE_KEY || !RESEND_API_KEY) {
-    return response({ success: false, error: "Konfigirasyon imèl la pa konplè." }, 500);
+    return response({
+      success: false,
+      error: "Konfigirasyon imèl la pa konplè.",
+    }, 500);
   }
 
   try {
@@ -160,11 +174,14 @@ serve(async (req) => {
       "proof_received",
       "payment_confirmed",
       "proof_rejected",
-      "service_completed"
+      "service_completed",
     ];
 
     if (!allowed.includes(type)) {
-      return response({ success: false, error: "Kalite notifikasyon sa a pa rekonèt." }, 400);
+      return response({
+        success: false,
+        error: "Kalite notifikasyon sa a pa rekonèt.",
+      }, 400);
     }
 
     let order: any;
@@ -201,14 +218,14 @@ serve(async (req) => {
     return response({
       success: true,
       event_type: type,
-      reference: order.reference
+      reference: order.reference,
     });
-
   } catch (error) {
     console.error("BENOVA email event error:", String(error));
+
     return response({
       success: false,
-      error: String(error instanceof Error ? error.message : error)
+      error: String(error instanceof Error ? error.message : error),
     }, 400);
   }
 });
