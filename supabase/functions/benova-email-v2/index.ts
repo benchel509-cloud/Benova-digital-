@@ -1,11 +1,14 @@
+
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY")!;
+
 const FROM = "BENOVA DIGITAL <notifications@mail.benova-digital.com>";
 const ADMIN_EMAIL = "benchel509@gmail.com";
+const LOGO_URL = "https://benova-digital.com/logo-benova-digital.png";
 
 const cors = {
   "Access-Control-Allow-Origin": "https://benova-digital.com",
@@ -58,12 +61,48 @@ function emailContent(type: string, order: any, reason?: string) {
   const title = titles[type] || "Mizajou BENOVA DIGITAL";
   const message = messages[type] || `Gen yon mizajou sou kòmand ${ref}.`;
 
-  const html = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#222"><h2 style="color:#7027a8">BENOVA DIGITAL</h2><h3>${esc(title)}</h3><p>${message}</p><p><b>Referans:</b> ${ref}</p><p><b>Sèvis:</b> ${service}</p><p><b>Montan:</b> ${amount}</p><p>Votre Monde Digital</p></div>`;
+  const html = `
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#222;background:#ffffff;padding:24px;border:1px solid #eeeeee;border-radius:12px">
+
+      <div style="text-align:center;padding:10px 0 22px">
+        <img
+          src="${LOGO_URL}"
+          alt="BENOVA DIGITAL"
+          width="180"
+          style="display:block;width:180px;max-width:100%;height:auto;margin:0 auto;border:0"
+        />
+      </div>
+
+      <div style="border-top:3px solid #7027a8;padding-top:20px">
+        <h2 style="color:#7027a8;text-align:center;margin:0 0 20px">
+          ${esc(title)}
+        </h2>
+
+        <p style="font-size:15px;line-height:1.7">
+          ${message}
+        </p>
+
+        <div style="background:#f7f4fa;padding:16px;border-radius:8px;margin:20px 0">
+          <p><b>Referans:</b> ${ref}</p>
+          <p><b>Sèvis:</b> ${service}</p>
+          <p><b>Montan:</b> ${amount}</p>
+        </div>
+
+        <p style="font-size:14px;color:#666;text-align:center">
+          Mèsi paske ou fè BENOVA DIGITAL konfyans.
+        </p>
+
+        <p style="text-align:center;color:#7027a8;font-weight:bold">
+          Votre Monde Digital
+        </p>
+      </div>
+    </div>
+  `;
 
   return {
     subject: title,
     html,
-    text: `${title}\n${message}\nReferans: ${ref}\nSèvis: ${service}\nMontan: ${amount}`,
+    text: `${title}\n${message}\nReferans: ${ref}\nSèvis: ${service}\nMontan: ${amount}\nVotre Monde Digital`,
   };
 }
 
@@ -92,7 +131,10 @@ async function sendOne(to: string, type: string, order: any, reason?: string) {
   });
 
   const result = await sent.json().catch(() => ({}));
-  if (!sent.ok) throw new Error(result?.message || `Resend error ${sent.status}`);
+
+  if (!sent.ok) {
+    throw new Error(result?.message || `Resend error ${sent.status}`);
+  }
 }
 
 async function getOrderByReference(reference: string) {
@@ -104,6 +146,7 @@ async function getOrderByReference(reference: string) {
 
   if (error) throw error;
   if (!data) throw new Error("Kòmand lan pa jwenn.");
+
   return data;
 }
 
@@ -197,6 +240,7 @@ serve(async (req) => {
     }
 
     const details = order.order_details ?? {};
+
     let customerEmail = String(
       details.customer_email || details.email || details.client_email || ""
     ).trim();
