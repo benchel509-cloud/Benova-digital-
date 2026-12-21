@@ -97,7 +97,10 @@ Deno.serve(async (req) => {
       to: ["benchel509@gmail.com"],
       subject: `Nouvo kòmand Benova Digital: ${reference}`,
       html: `
-        <h2>Nouvo kòmand resevwa</h2>
+        <div style="text-align:center;margin:0 0 24px;padding:18px 12px;background:#f5f8f6;border-radius:12px;">
+          <img src="https://benova-digital.com/assets/benova-digital-logo.webp" alt="BENOVA DIGITAL" width="190" style="display:block;width:190px;max-width:80%;height:auto;margin:0 auto;border:0;">
+        </div>
+        <h2 style="color:#14532d;">Nouvo kòmand resevwa</h2>
         <p><b>Kliyan:</b> ${safeName}</p>
         <p><b>Imèl:</b> ${escapeHtml(customerEmail)}</p>
         <p><b>Sèvis:</b> ${safeService}</p>
@@ -112,7 +115,10 @@ Deno.serve(async (req) => {
       to: [customerEmail],
       subject: `Nou resevwa kòmand ou - ${reference}`,
       html: `
-        <h2>Mèsi paske ou chwazi BENOVA DIGITAL!</h2>
+        <div style="text-align:center;margin:0 0 24px;padding:18px 12px;background:#f5f8f6;border-radius:12px;">
+          <img src="https://benova-digital.com/assets/benova-digital-logo.webp" alt="BENOVA DIGITAL" width="190" style="display:block;width:190px;max-width:80%;height:auto;margin:0 auto;border:0;">
+        </div>
+        <h2 style="color:#14532d;">Mèsi paske ou chwazi BENOVA DIGITAL!</h2>
         <p>Bonjou ${safeName},</p>
         <p>Nou resevwa kòmand ou avèk siksè.</p>
         <p><b>Sèvis:</b> ${safeService}</p>
