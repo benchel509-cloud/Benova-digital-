@@ -792,6 +792,7 @@ function fallbackCopy(value,done){const el=document.createElement('textarea');el
       }else{
         message=header+"\n\nBonjour "+customerName+",\n\nNous vous remercions pour votre commande. Elle a bien été enregistrée. "+(current==="Peman an verifikasyon"?"Votre paiement est actuellement en cours de vérification.":"Le paiement est actuellement en attente.")+details+"\n\nNous vous tiendrons informé(e) de la suite.";
       }
+      message+="\\n\\n🌐 Visitez notre site : https://benova-digital.com";
       const whatsappLink=validPhone?`https://wa.me/${phoneDigits}?text=${encodeURIComponent(message)}`: "";
       return `<div class="admin-order">
         <div><b>${safeText(reference)}</b>
