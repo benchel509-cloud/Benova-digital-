@@ -768,23 +768,39 @@ function fallbackCopy(value,done){const el=document.createElement('textarea');el
     host.innerHTML=rows.map(o=>{
       const d=o.order_details&&typeof o.order_details==="object"?o.order_details:{};
       const customerName=d.customer_name||d.full_name||d.name||"Kliyan";
-      const customerPhone=d.customer_phone||d.phone||d.telephone||"Pa bay";
+      const customerPhone=d.customer_phone||d.phone||d.telephone||"";
       const customerEmail=d.customer_email||d.email||d.client_email||"Pa bay";
       const serviceName=d.service_name||d.service||d.product_name||d.service_key||"Sèvis";
       const extraDetails=Object.entries(d).filter(([k,v])=>!['customer_name','full_name','name','customer_phone','phone','telephone','customer_email','email','client_email','service_name','service','product_name','service_key'].includes(k)&&v!==null&&v!==undefined&&String(v).trim()!=="").map(([k,v])=>`${k.replace(/_/g," ")}: ${typeof v==="object"?JSON.stringify(v):String(v)}`).join(" • ");
       const current=String(o.status||"An atant peman");
       const allStatuses=["An atant peman","Peman an verifikasyon","Peman konfime","An tretman","Konplete","Refize"];
-      const allowed={"An atant peman":["Refize"],"Peman an verifikasyon":[],"Peman konfime":["An tretman","Konplete"],"An tretman":["Konplete"],"Konplete":[],"Refize":[]};
       const permitted=allStatuses;
+      let phoneDigits=String(customerPhone).replace(/\\D/g,"");
+      if(phoneDigits.length===8) phoneDigits="509"+phoneDigits;
+      const validPhone=phoneDigits.length>=8&&phoneDigits.length<=15;
+      const reference=String(o.reference||o.id||"—");
+      const amount=String(o.amount_htg??"—")+" HTG";
+      let message;
+      if(current==="Peman konfime"||current==="An tretman"){
+        message=`Bonjour ${customerName}, nous vous confirmons que votre paiement a bien été validé. Votre commande est en cours de traitement.\\n\\nRéférence : ${reference}\\nService : ${serviceName}\\nMontant : ${amount}\\nStatut : ${current}\\n\\nMerci pour votre confiance.\\nBENOVA DIGITAL — Votre Monde Digital.`;
+      }else if(current==="Konplete"){
+        message=`Bonjour ${customerName}, nous avons le plaisir de vous informer que votre service est terminé et disponible. Merci d'avoir choisi BENOVA DIGITAL.\\n\\nRéférence : ${reference}\\nService : ${serviceName}\\nMontant : ${amount}\\nStatut : ${current}\\n\\nNous restons à votre disposition.\\nBENOVA DIGITAL — Votre Monde Digital.`;
+      }else if(current==="Refize"){
+        message=`Bonjour ${customerName}, nous vous informons que votre commande n'a pas pu être validée. Pour obtenir des précisions ou de l'aide, veuillez contacter notre équipe.\\n\\nRéférence : ${reference}\\nService : ${serviceName}\\nMontant : ${amount}\\nStatut : ${current}\\n\\nBENOVA DIGITAL — Votre Monde Digital.`;
+      }else{
+        message=`Bonjour ${customerName}, nous vous remercions pour votre commande chez BENOVA DIGITAL. Votre commande a bien été enregistrée. ${current==="Peman an verifikasyon"?"Votre paiement est en cours de vérification.":"Le paiement est actuellement en attente."}\\n\\nRéférence : ${reference}\\nService : ${serviceName}\\nMontant : ${amount}\\nStatut : ${current}\\n\\nNous vous tiendrons informé(e) de la suite.\\nBENOVA DIGITAL — Votre Monde Digital.`;
+      }
+      const whatsappLink=validPhone?`https://wa.me/${phoneDigits}?text=${encodeURIComponent(message)}`: "";
       return `<div class="admin-order">
-        <div><b>${safeText(o.reference||o.id)}</b>
+        <div><b>${safeText(reference)}</b>
           <small>Kliyan: ${safeText(customerName)}</small>
-          <small>Telefòn: ${safeText(customerPhone)}</small>
+          <small>Telefòn: ${safeText(customerPhone||"Pa bay")}</small>
           <small>Imèl: ${safeText(customerEmail)}</small>
           <small>Sèvis: ${safeText(serviceName)}</small>
           ${extraDetails?`<small>Detay kòmand: ${safeText(extraDetails)}</small>`:""}
           <small>${safeText(o.amount_htg??"—")} HTG • ${safeText(o.amount_usd??"—")} USD • ${safeText(o.payment_method||"—")}</small>
           <small>Estati: ${safeText(current)} • ${safeText(o.created_at?new Date(o.created_at).toLocaleString():"")}</small>
+          ${whatsappLink?`<a class="btn" style="display:inline-block;text-decoration:none;background:#168653;color:#fff;margin-top:8px" href="${whatsappLink}" target="_blank" rel="noopener noreferrer">Contacter le client sur WhatsApp</a>`:`<small>Numéro du client indisponible sur WhatsApp.</small>`}
         </div>
         <div><label class="admin-note" for="st-${safeText(o.id)}">Chwazi estati kòmand lan</label><select class="order-status" id="st-${safeText(o.id)}" data-current="${safeText(current)}">${allStatuses.map(st=>`<option value="${safeText(st)}" ${current===st?"selected":""} ${permitted.includes(st)?"":"disabled"}>${safeText(st)}</option>`).join("")}</select><button class="btn primary" type="button" onclick="saveOrderStatus('${safeText(o.id)}',this)">Mete ajou</button></div>
       </div>`;
