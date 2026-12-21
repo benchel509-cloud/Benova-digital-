@@ -781,14 +781,16 @@ function fallbackCopy(value,done){const el=document.createElement('textarea');el
       const reference=String(o.reference||o.id||"—");
       const amount=String(o.amount_htg??"—")+" HTG";
       let message;
+      const header="✦ BENOVA DIGITAL ✦\nVotre Monde Digital\n━━━━━━━━━━━━━━━━━━";
+      const details=\`\n\n━━━━━━━━━━━━━━━━━━\n📋 DÉTAILS DE VOTRE COMMANDE\n• Référence : \${reference}\n• Service : \${serviceName}\n• Montant : \${amount}\n• Statut : \${current}\n━━━━━━━━━━━━━━━━━━\n\nMerci d'avoir choisi BENOVA DIGITAL.\nNous restons à votre disposition.\nL'équipe BENOVA DIGITAL.\`;
       if(current==="Peman konfime"||current==="An tretman"){
-        message=`Bonjour ${customerName}, nous vous confirmons que votre paiement a bien été validé. Votre commande est en cours de traitement.\\n\\nRéférence : ${reference}\\nService : ${serviceName}\\nMontant : ${amount}\\nStatut : ${current}\\n\\nMerci pour votre confiance.\\nBENOVA DIGITAL — Votre Monde Digital.`;
+        message=\`\${header}\n\nBonjour \${customerName},\n\nNous vous confirmons que votre paiement a bien été validé et que votre commande est en cours de traitement.\${details}\`;
       }else if(current==="Konplete"){
-        message=`Bonjour ${customerName}, nous avons le plaisir de vous informer que votre service est terminé et disponible. Merci d'avoir choisi BENOVA DIGITAL.\\n\\nRéférence : ${reference}\\nService : ${serviceName}\\nMontant : ${amount}\\nStatut : ${current}\\n\\nNous restons à votre disposition.\\nBENOVA DIGITAL — Votre Monde Digital.`;
+        message=\`\${header}\n\nBonjour \${customerName},\n\nBonne nouvelle ! Votre service est terminé et disponible. Vous pouvez désormais en profiter.\${details}\`;
       }else if(current==="Refize"){
-        message=`Bonjour ${customerName}, nous vous informons que votre commande n'a pas pu être validée. Pour obtenir des précisions ou de l'aide, veuillez contacter notre équipe.\\n\\nRéférence : ${reference}\\nService : ${serviceName}\\nMontant : ${amount}\\nStatut : ${current}\\n\\nBENOVA DIGITAL — Votre Monde Digital.`;
+        message=\`\${header}\n\nBonjour \${customerName},\n\nNous sommes désolés de vous informer que votre commande n'a pas pu être validée. Pour obtenir des précisions ou de l'aide, veuillez contacter notre équipe.\${details}\`;
       }else{
-        message=`Bonjour ${customerName}, nous vous remercions pour votre commande chez BENOVA DIGITAL. Votre commande a bien été enregistrée. ${current==="Peman an verifikasyon"?"Votre paiement est en cours de vérification.":"Le paiement est actuellement en attente."}\\n\\nRéférence : ${reference}\\nService : ${serviceName}\\nMontant : ${amount}\\nStatut : ${current}\\n\\nNous vous tiendrons informé(e) de la suite.\\nBENOVA DIGITAL — Votre Monde Digital.`;
+        message=\`\${header}\n\nBonjour \${customerName},\n\nNous vous remercions pour votre commande. Elle a bien été enregistrée. \${current==="Peman an verifikasyon"?"Votre paiement est actuellement en cours de vérification.":"Le paiement est actuellement en attente."}\${details}\n\nNous vous tiendrons informé(e) de la suite.\`;
       }
       const whatsappLink=validPhone?`https://wa.me/${phoneDigits}?text=${encodeURIComponent(message)}`: "";
       return `<div class="admin-order">
