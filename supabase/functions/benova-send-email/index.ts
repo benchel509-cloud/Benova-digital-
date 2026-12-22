@@ -98,7 +98,7 @@ Deno.serve(async (req) => {
       subject: `Nouvo kòmand Benova Digital: ${reference}`,
       html: `
         <div style="text-align:center;margin:0 0 24px;padding:18px 12px;background:#f5f8f6;border-radius:12px;">
-          <img src="https://benova-digital.com/assets/benova-digital-logo.webp" alt="BENOVA DIGITAL" width="190" style="display:block;width:190px;max-width:80%;height:auto;margin:0 auto;border:0;">
+          <img src="https://benova-digital.com/logo-benova-digital.png" alt="BENOVA DIGITAL" width="190" style="display:block;width:190px;max-width:80%;height:auto;margin:0 auto;border:0;">
         </div>
         <h2 style="color:#14532d;">Nouvo kòmand resevwa</h2>
         <p><b>Kliyan:</b> ${safeName}</p>
@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
       subject: `Nou resevwa kòmand ou - ${reference}`,
       html: `
         <div style="text-align:center;margin:0 0 24px;padding:18px 12px;background:#f5f8f6;border-radius:12px;">
-          <img src="https://benova-digital.com/assets/benova-digital-logo.webp" alt="BENOVA DIGITAL" width="190" style="display:block;width:190px;max-width:80%;height:auto;margin:0 auto;border:0;">
+          <img src="https://benova-digital.com/logo-benova-digital.png" alt="BENOVA DIGITAL" width="190" style="display:block;width:190px;max-width:80%;height:auto;margin:0 auto;border:0;">
         </div>
         <h2 style="color:#14532d;">Mèsi paske ou chwazi BENOVA DIGITAL!</h2>
         <p>Bonjou ${safeName},</p>
