@@ -96,9 +96,15 @@ Deno.serve(async (req) => {
       from: "BENOVA DIGITAL <notifications@mail.benova-digital.com>",
       to: ["benchel509@gmail.com"],
       subject: `Nouvo kòmand Benova Digital: ${reference}`,
+      attachments: [{
+        filename: "logo-benova-digital.png",
+        path: "https://benova-digital.com/logo-benova-digital.png",
+        content_type: "image/png",
+        content_id: "benova-logo",
+      }],
       html: `
         <div style="text-align:center;margin:0 0 24px;padding:18px 12px;background:#f5f8f6;border-radius:12px;">
-          <img src="https://benova-digital.com/logo-benova-digital.png" alt="BENOVA DIGITAL" width="190" style="display:block;width:190px;max-width:80%;height:auto;margin:0 auto;border:0;">
+          <img src="cid:benova-logo" alt="BENOVA DIGITAL" width="190" style="display:block;width:190px;max-width:80%;height:auto;margin:0 auto;border:0;">
         </div>
         <h2 style="color:#14532d;">Nouvo kòmand resevwa</h2>
         <p><b>Kliyan:</b> ${safeName}</p>
@@ -114,9 +120,15 @@ Deno.serve(async (req) => {
       from: "BENOVA DIGITAL <notifications@mail.benova-digital.com>",
       to: [customerEmail],
       subject: `Nou resevwa kòmand ou - ${reference}`,
+      attachments: [{
+        filename: "logo-benova-digital.png",
+        path: "https://benova-digital.com/logo-benova-digital.png",
+        content_type: "image/png",
+        content_id: "benova-logo",
+      }],
       html: `
         <div style="text-align:center;margin:0 0 24px;padding:18px 12px;background:#f5f8f6;border-radius:12px;">
-          <img src="https://benova-digital.com/logo-benova-digital.png" alt="BENOVA DIGITAL" width="190" style="display:block;width:190px;max-width:80%;height:auto;margin:0 auto;border:0;">
+          <img src="cid:benova-logo" alt="BENOVA DIGITAL" width="190" style="display:block;width:190px;max-width:80%;height:auto;margin:0 auto;border:0;">
         </div>
         <h2 style="color:#14532d;">Mèsi paske ou chwazi BENOVA DIGITAL!</h2>
         <p>Bonjou ${safeName},</p>
