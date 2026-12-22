@@ -11,6 +11,16 @@ const corsHeaders = {
 const reply = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status, headers: corsHeaders });
 
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
 function escapeHtml(value: unknown): string {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;",
@@ -86,6 +96,31 @@ Deno.serve(async (req) => {
     const safeAmount = escapeHtml(order.amount_htg);
     const safeMethod = escapeHtml(order.payment_method);
 
+    // Download the public logo here and attach its actual bytes.
+    // This avoids relying on Resend to fetch the image URL itself.
+    const logoResponse = await fetch("https://benova-digital.com/logo-benova-digital.png");
+    if (!logoResponse.ok) {
+      console.error("Benova logo download failed:", logoResponse.status);
+      return reply(502, { error: "Brand logo could not be loaded" });
+    }
+    const logoContentType = logoResponse.headers.get("content-type") ?? "";
+    if (!logoContentType.toLowerCase().includes("image/png")) {
+      console.error("Benova logo has unexpected content type:", logoContentType);
+      return reply(502, { error: "Brand logo has an invalid image type" });
+    }
+    const logoBytes = new Uint8Array(await logoResponse.arrayBuffer());
+    if (logoBytes.length === 0 || logoBytes.length > 5 * 1024 * 1024) {
+      console.error("Benova logo has invalid size:", logoBytes.length);
+      return reply(502, { error: "Brand logo has an invalid size" });
+    }
+    const logoBase64 = bytesToBase64(logoBytes);
+    const logoAttachment = {
+      filename: "logo-benova-digital.png",
+      content: logoBase64,
+      content_type: "image/png",
+      content_id: "benova-logo",
+    };
+
     const headers = {
       "Authorization": `Bearer ${resendKey}`,
       "Content-Type": "application/json",
@@ -96,12 +131,7 @@ Deno.serve(async (req) => {
       from: "BENOVA DIGITAL <notifications@mail.benova-digital.com>",
       to: ["benchel509@gmail.com"],
       subject: `Nouvo kòmand Benova Digital: ${reference}`,
-      attachments: [{
-        filename: "logo-benova-digital.png",
-        path: "https://benova-digital.com/logo-benova-digital.png",
-        content_type: "image/png",
-        content_id: "benova-logo",
-      }],
+      attachments: [logoAttachment],
       html: `
         <div style="text-align:center;margin:0 0 24px;padding:18px 12px;background:#f5f8f6;border-radius:12px;">
           <img src="cid:benova-logo" alt="BENOVA DIGITAL" width="190" style="display:block;width:190px;max-width:80%;height:auto;margin:0 auto;border:0;">
@@ -158,6 +188,9 @@ Deno.serve(async (req) => {
     ]);
 
     if (!adminResult.ok || !customerResult.ok) {
+      const adminError = !adminResult.ok ? await adminResult.text() : null;
+      const customerError = !customerResult.ok ? await customerResult.text() : null;
+      console.error("Resend email error:", { adminStatus: adminResult.status, adminError, customerStatus: customerResult.status, customerError });
       return reply(502, { error: "Email sending failed" });
     }
 
