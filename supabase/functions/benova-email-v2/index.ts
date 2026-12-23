@@ -86,7 +86,8 @@ Deno.serve(async (req) => {
       : "";
 
     const isCompletionAction = body.action === "order_completed";
-    if (!isCompletionAction && (
+    const isStatusAction = body.action === "order_status_changed";
+    if (!isCompletionAction && !isStatusAction && (
       !/^BVD-[A-F0-9]{12}$/.test(reference) ||
       !/^[a-f0-9]{64}$/.test(guestSecret)
     )) {
@@ -129,7 +130,7 @@ Deno.serve(async (req) => {
     `;
 
 
-    if (isCompletionAction) {
+    if (isCompletionAction || isStatusAction) {
       const authHeader = req.headers.get("Authorization") ?? "";
       const accessToken = authHeader.replace(/^Bearer\s+/i, "").trim();
       if (!accessToken) return response(401, { error: "Authentication required" }, req);
@@ -157,7 +158,7 @@ Deno.serve(async (req) => {
       if (completedOrderError || !completedOrder) {
         return response(404, { error: "Order not found" }, req);
       }
-      if (completedOrder.status !== "Konplete") {
+      if (isCompletionAction && completedOrder.status !== "Konplete") {
         return response(409, { error: "Order is not completed" }, req);
       }
 
@@ -176,6 +177,54 @@ Deno.serve(async (req) => {
       }
 
       const completedReference = String(completedOrder.reference ?? completedOrder.id);
+      if (isStatusAction) {
+        const requestedStatus = typeof body.status === "string" ? body.status.trim() : "";
+        const statusTemplates: Record<string, { subject: string; heading: string; message: string; key: string }> = {
+          "Peman konfime": {
+            subject: `Paiement confirmé – ${completedReference}`,
+            heading: "Votre paiement est confirmé !",
+            message: "Nous vous confirmons que votre paiement a bien été validé. Votre commande peut maintenant être traitée.",
+            key: "payment-confirmed",
+          },
+          "An tretman": {
+            subject: `Votre commande est en cours de traitement – ${completedReference}`,
+            heading: "Votre commande est en cours de traitement",
+            message: "Bonne nouvelle ! Notre équipe a commencé le traitement de votre commande. Nous vous informerons dès qu’elle sera terminée.",
+            key: "processing",
+          },
+        };
+        const template = statusTemplates[requestedStatus];
+        if (!template || completedOrder.status !== requestedStatus) {
+          return response(409, { error: "Order status is not eligible for notification" }, req);
+        }
+        const statusEmail = {
+          from: "BENOVA DIGITAL <notifications@mail.benova-digital.com>",
+          to: [completedEmail],
+          subject: template.subject,
+          html: emailLayout(`
+            <h2 style="margin:0 0 18px;color:#24133f;font-size:22px;">${safe(template.heading)}</h2>
+            <p>Bonjour ${safe(completedName)},</p>
+            <p>${safe(template.message)}</p>
+            <div style="padding:16px;background:#f7f3ff;border-left:4px solid #8b35e8;border-radius:8px;margin:18px 0;">
+              <p style="margin:5px 0;"><strong>Service :</strong> ${safe(completedService)}</p>
+              <p style="margin:5px 0;"><strong>Référence de commande :</strong> ${safe(completedReference)}</p>
+              <p style="margin:5px 0;"><strong>Montant :</strong> ${safe(completedOrder.amount_htg)} HTG</p>
+              <p style="margin:5px 0;"><strong>Statut :</strong> ${safe(requestedStatus)}</p>
+            </div>
+            <p>Merci d’avoir choisi BENOVA DIGITAL.</p>
+            <p style="margin-top:24px;">Cordialement,<br /><strong>Équipe BENOVA DIGITAL</strong><br /><span style="color:#7c3aed;">Votre Monde Digital</span></p>
+          `),
+          attachments: [logoAttachment],
+        };
+        try {
+          const result = await sendResendEmail(resendKey, statusEmail, `benova-order-status-${completedReference}-${template.key}`);
+          return response(200, { success: true, email_id: result.id ?? null, status: requestedStatus }, req);
+        } catch (error) {
+          console.error("Order status email failed:", error);
+          return response(502, { error: "Order status email failed", retryable: true }, req);
+        }
+      }
+
       const completionMessage = {
         from: "BENOVA DIGITAL <notifications@mail.benova-digital.com>",
         to: [completedEmail],
