@@ -5,7 +5,7 @@ on:
     branches:
       - benova-email-v2
     paths:
-      - "supabase/functions/benova-send-email-v2/**"
+      - "supabase/functions/benova-email-v2/**"
       - ".github/workflows/deploy-benova-email-v2.yml"
   workflow_dispatch:
 
@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Supabase CLI
         uses: supabase/setup-cli@v1
