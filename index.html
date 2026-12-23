@@ -1187,7 +1187,7 @@ function fallbackCopy(value,done){const el=document.createElement('textarea');el
         });
         if(emailError || !emailData?.success){
           console.error("Imèl kòmand fini an pa t voye:",emailError||emailData);
-          statusMessage=`Estati a mete ajou, men imel la pa t voye. <button type="button" class="btn outline" onclick="retryCompletionEmail('${safeText(id)}',this)">Eseye voye imel la ankò</button>`;
+          statusMessage="Estati a mete ajou, men imel la pa t voye. Sèvi ak bouton Voye imel fini an ankò nan liy kòmand lan pou eseye ankò.";
         }else{
           statusMessage="Estati kòmand lan mete ajou. Imèl konfimasyon fini an voye bay kliyan an.";
         }
