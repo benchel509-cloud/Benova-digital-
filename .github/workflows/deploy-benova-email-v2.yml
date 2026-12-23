@@ -30,4 +30,4 @@ jobs:
       - name: Deploy Benova Email V2
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy benova-email-v2 --project-ref "${{ secrets.SUPABASE_PROJECT_ID }}"
+        run: supabase functions deploy benova-email-v2 --project-ref "${{ secrets.SUPABASE_PROJECT_ID }}" --yes
