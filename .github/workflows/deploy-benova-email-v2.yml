@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - benova-email-v2
+      - main
     paths:
       - "supabase/functions/benova-email-v2/**"
       - ".github/workflows/deploy-benova-email-v2.yml"
