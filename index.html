@@ -1187,7 +1187,7 @@ function fallbackCopy(value,done){const el=document.createElement('textarea');el
         });
         if(emailError || !emailData?.success){
           console.error("Imèl kòmand fini an pa t voye:",emailError||emailData);
-          statusMessage="Estati a mete ajou, men imel kliyan an pa t voye. Verifye epi eseye ankò.";
+          statusMessage=`Estati a mete ajou, men imel la pa t voye. <button type="button" class="btn outline" onclick="retryCompletionEmail('${safeText(id)}',this)">Eseye voye imel la ankò</button>`;
         }else{
           statusMessage="Estati kòmand lan mete ajou. Imèl konfimasyon fini an voye bay kliyan an.";
         }
@@ -1196,6 +1196,21 @@ function fallbackCopy(value,done){const el=document.createElement('textarea');el
       $("ordersMessage").textContent=statusMessage;
     }catch(err){$("ordersMessage").textContent=err.message||"Pa kapab mete estati a ajou.";}
     finally{button.disabled=false;}
+  }
+  async function retryCompletionEmail(id,button){
+    try{
+      await adminGuard();
+      button.disabled=true;
+      const {data,error}=await client.functions.invoke("benova-email-v2",{
+        body:{action:"order_completed",order_id:id}
+      });
+      if(error || !data?.success) throw new Error("Imèl la pa t voye. Eseye ankò.");
+      $("ordersMessage").textContent="Imèl konfimasyon fini an voye bay kliyan an.";
+    }catch(err){
+      $("ordersMessage").textContent=err.message||"Pa kapab voye imel la.";
+    }finally{
+      button.disabled=false;
+    }
   }
   async function renderAdminProofs(rows){
     const host=$("adminProofs");
