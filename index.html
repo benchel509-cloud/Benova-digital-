@@ -1204,7 +1204,7 @@ function fallbackCopy(value,done){const el=document.createElement('textarea');el
       await adminGuard();
       button.disabled=true;
       const {data,error}=await client.functions.invoke("benova-email-v2",{
-        body:{action:"order_completed",order_id:id}
+        body:{action:"order_completed",order_id:id,retry_attempt_id:crypto.randomUUID()}
       });
       if(error || !data?.success) throw new Error("Imèl la pa t voye. Eseye ankò.");
       $("ordersMessage").textContent="Imèl konfimasyon fini an voye bay kliyan an.";
