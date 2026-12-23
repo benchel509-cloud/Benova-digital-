@@ -442,52 +442,52 @@ header{background:rgba(7,2,16,.96) !important;border-bottom:1px solid rgba(190,9
 
   <section class="admin" id="adminBox">
     <div class="admin-top">
-      <div><h2>Espas administratè BENOVA DIGITAL</h2><p id="adminStatus" class="admin-note">Wòl administratè a ap verifye.</p></div>
+      <div><h2>Espace administrateur BENOVA DIGITAL</h2><p id="adminStatus" class="admin-note">Wòl administratè a ap verifye.</p></div>
       <button class="btn outline" type="button" onclick="adminSignOut()">Dekonekte</button>
     </div>
     <div class="admin-grid">
       <div class="admin-card">
-        <h3>To chanj lajan</h3>
-        <label for="adminRate">1 USD an HTG</label>
+        <h3>Taux de change</h3>
+        <label for="adminRate">1 USD en HTG</label>
         <input id="adminRate" type="number" min="1" step="0.01" placeholder="Antre to chanj lan">
         <input id="adminSettingsId" type="hidden">
-        <button class="btn primary" type="button" onclick="saveAdminSettings()">Anrejistre to a</button>
+        <button class="btn primary" type="button" onclick="saveAdminSettings()">Enregistrer le taux</button>
         <p id="settingsMessage" class="admin-message" role="status"></p>
       </div>
       <div class="admin-card">
-        <h3>Rezime</h3>
+        <h3>Résumé de l'activité</h3>
         <p id="adminSummary" class="admin-note">Ap chaje done yo...</p>
-        <button class="btn outline" type="button" onclick="loadAdminDashboard()">Rafrechi tablodbò a</button>
-        <p class="admin-note">Tout aksyon sa yo mande yon sesyon ki gen wòl owner nan Supabase. RLS dwe rete aktive sou tout tab yo.</p>
+        <button class="btn outline" type="button" onclick="loadAdminDashboard()">Actualiser le tableau de bord</button>
+        <p class="admin-note">Toutes ces actions nécessitent une session avec le rôle Owner dans Supabase. La sécurité RLS doit rester activée sur toutes les tables.</p>
       </div>
       <div class="admin-card" style="grid-column:1/-1">
-        <h3>Jesyon sèvis ak pri</h3>
+        <h3>Gestion des services et des tarifs</h3>
         <div class="admin-table-wrap"><table class="admin-table">
-          <thead><tr><th>Sèvis</th><th>Kategori</th><th>Pri USD</th><th>Minimòm USD</th><th>Aktif</th><th>Aksyon</th></tr></thead>
+          <thead><tr><th>Service</th><th>Catégorie</th><th>Prix USD</th><th>Minimum USD</th><th>Actif</th><th>Action</th></tr></thead>
           <tbody id="adminProducts"><tr><td colspan="6">Ap chaje sèvis yo...</td></tr></tbody>
         </table></div>
         <p id="productsMessage" class="admin-message" role="status"></p>
       </div>
       <div class="admin-card" style="grid-column:1/-1">
-        <h3>Lis kliyan yo</h3>
-        <p class="admin-note">Enfòmasyon kliyan yo disponib sèlman pou Owner.</p>
-        <input id="adminCustomerSearch" type="search" placeholder="Chèche pa non, imèl oswa telefòn" oninput="filterAdminCustomers()">
-        <button class="btn outline" type="button" onclick="loadAdminCustomers()">Rafrechi lis kliyan yo</button>
+        <h3>Gestion des clients</h3>
+        <p class="admin-note">Les informations des clients sont accessibles uniquement au propriétaire (Owner).</p>
+        <input id="adminCustomerSearch" type="search" placeholder="Rechercher par nom, e-mail ou téléphone" oninput="filterAdminCustomers()">
+        <button class="btn outline" type="button" onclick="loadAdminCustomers()">Actualiser la liste des clients</button>
         <div class="admin-table-wrap">
           <table class="admin-table" style="min-width:680px">
-            <thead><tr><th>Non kliyan</th><th>Imèl</th><th>Telefòn</th><th>Dat enskripsyon</th><th>Estati kont</th><th>Aksyon</th></tr></thead>
+            <thead><tr><th>Nom du client</th><th>E-mail</th><th>Téléphone</th><th>Date d'inscription</th><th>Statut du compte</th><th>Action</th></tr></thead>
             <tbody id="adminCustomers"><tr><td colspan="6">Ap chaje kliyan yo...</td></tr></tbody>
           </table>
         </div>
         <p id="customersMessage" class="admin-message" role="status"></p>
       </div>
       <div class="admin-card">
-        <h3>Kòmand kliyan yo</h3>
+        <h3>Gestion des commandes clients</h3>
         <div id="adminOrders" class="admin-note">Ap chaje kòmand yo...</div>
         <p id="ordersMessage" class="admin-message" role="status"></p>
       </div>
       <div class="admin-card">
-        <h3>Prèv peman</h3>
+        <h3>Gestion des preuves de paiement</h3>
         <div id="adminProofs" class="admin-note">Ap chaje prèv peman yo...</div>
         <p id="proofsMessage" class="admin-message" role="status"></p>
       </div>
