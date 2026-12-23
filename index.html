@@ -1168,7 +1168,7 @@ function fallbackCopy(value,done){const el=document.createElement('textarea');el
           <small>Estati: ${safeText(current)} • ${safeText(o.created_at?new Date(o.created_at).toLocaleString():"")}</small>
           ${whatsappLink?`<a class="btn" style="display:inline-block;text-decoration:none;background:#168653;color:#fff;margin-top:8px" href="${whatsappLink}" target="_blank" rel="noopener noreferrer">Contacter le client sur WhatsApp</a>`:`<small>Numéro du client indisponible sur WhatsApp.</small>`}
         </div>
-        <div><label class="admin-note" for="st-${safeText(o.id)}">Chwazi estati kòmand lan</label><select class="order-status" id="st-${safeText(o.id)}" data-current="${safeText(current)}">${allStatuses.map(st=>`<option value="${safeText(st)}" ${current===st?"selected":""} ${permitted.includes(st)?"":"disabled"}>${safeText(st)}</option>`).join("")}</select><button class="btn primary" type="button" onclick="saveOrderStatus('${safeText(o.id)}',this)">Mete ajou</button></div>
+        <div><label class="admin-note" for="st-${safeText(o.id)}">Chwazi estati kòmand lan</label><select class="order-status" id="st-${safeText(o.id)}" data-current="${safeText(current)}">${allStatuses.map(st=>`<option value="${safeText(st)}" ${current===st?"selected":""} ${permitted.includes(st)?"":"disabled"}>${safeText(st)}</option>`).join("")}</select><button class="btn primary" type="button" onclick="saveOrderStatus('${safeText(o.id)}',this)">Mete ajou</button>${current==="Konplete"?`<button class="btn outline" type="button" onclick="retryCompletionEmail('${safeText(o.id)}',this)">Voye imel fini an ankò</button>`:""}</div>
       </div>`;
     }).join("");
   }
