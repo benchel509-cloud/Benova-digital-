@@ -4,7 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 function corsHeaders(req: Request) {
   const origin = req.headers.get("Origin") ?? "";
   const allowed = origin === "https://benova-digital.com" ||
-    /^https:\/\/deploy-preview-\d+--benovadigital\.netlify\.app$/.test(origin);
+    /^https:\/\/deploy-preview-\d+--benova-digital\.netlify\.app$/.test(origin);
   return {
     ...(allowed ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } : {}),
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
@@ -200,7 +200,7 @@ Deno.serve(async (req) => {
         const result = await sendResendEmail(
           resendKey,
           completionMessage,
-          `benova-order-completed-${completedReference}`,
+          `benova-order-completed-${completedReference}${typeof body.retry_attempt_id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.retry_attempt_id) ? `-retry-${body.retry_attempt_id}` : ""}`,
         );
         return response(200, { success: true, email_id: result.id ?? null }, req);
       } catch (error) {
