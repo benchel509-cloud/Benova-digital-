@@ -1,17 +1,22 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://benova-digital.com",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Content-Type": "application/json",
-};
+function corsHeaders(req: Request) {
+  const origin = req.headers.get("Origin") ?? "";
+  const allowed = origin === "https://benova-digital.com" ||
+    /^https:\/\/deploy-preview-\d+--benovadigital0\.netlify\.app$/.test(origin);
+  return {
+    ...(allowed ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } : {}),
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Content-Type": "application/json",
+  };
+}
 
-function response(status: number, data: Record<string, unknown>) {
+function response(status: number, data: Record<string, unknown>, req: Request) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: corsHeaders,
+    headers: corsHeaders(req),
   });
 }
 
@@ -64,11 +69,11 @@ async function sendResendEmail(
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: corsHeaders(req) });
   }
 
   if (req.method !== "POST") {
-    return response(405, { error: "Method not allowed" });
+    return response(405, { error: "Method not allowed" }, req);
   }
 
   try {
@@ -85,7 +90,7 @@ Deno.serve(async (req) => {
       !/^BVD-[A-F0-9]{12}$/.test(reference) ||
       !/^[a-f0-9]{64}$/.test(guestSecret)
     )) {
-      return response(400, { error: "Invalid order credentials" });
+      return response(400, { error: "Invalid order credentials" }, req);
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -93,7 +98,7 @@ Deno.serve(async (req) => {
     const resendKey = Deno.env.get("RESEND_API_KEY");
 
     if (!supabaseUrl || !serviceKey || !resendKey) {
-      return response(500, { error: "Server configuration missing" });
+      return response(500, { error: "Server configuration missing" }, req);
     }
 
     const supabase = createClient(supabaseUrl, serviceKey, {
@@ -127,10 +132,10 @@ Deno.serve(async (req) => {
     if (isCompletionAction) {
       const authHeader = req.headers.get("Authorization") ?? "";
       const accessToken = authHeader.replace(/^Bearer\s+/i, "").trim();
-      if (!accessToken) return response(401, { error: "Authentication required" });
+      if (!accessToken) return response(401, { error: "Authentication required" }, req);
 
       const { data: authData, error: authError } = await supabase.auth.getUser(accessToken);
-      if (authError || !authData.user) return response(401, { error: "Invalid session" });
+      if (authError || !authData.user) return response(401, { error: "Invalid session" }, req);
 
       const { data: role, error: roleError } = await supabase
         .from("user_roles")
@@ -138,11 +143,11 @@ Deno.serve(async (req) => {
         .eq("user_id", authData.user.id)
         .maybeSingle();
       if (roleError || role?.role !== "owner") {
-        return response(403, { error: "Owner access required" });
+        return response(403, { error: "Owner access required" }, req);
       }
 
       const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
-      if (!orderId) return response(400, { error: "Order ID required" });
+      if (!orderId) return response(400, { error: "Order ID required" }, req);
 
       const { data: completedOrder, error: completedOrderError } = await supabase
         .from("orders")
@@ -150,10 +155,10 @@ Deno.serve(async (req) => {
         .eq("id", orderId)
         .single();
       if (completedOrderError || !completedOrder) {
-        return response(404, { error: "Order not found" });
+        return response(404, { error: "Order not found" }, req);
       }
       if (completedOrder.status !== "Konplete") {
-        return response(409, { error: "Order is not completed" });
+        return response(409, { error: "Order is not completed" }, req);
       }
 
       const completedDetails = completedOrder.order_details ?? {};
@@ -167,7 +172,7 @@ Deno.serve(async (req) => {
         completedDetails.service_name ?? completedDetails.service ?? completedDetails.product_name ?? "Sèvis Benova Digital",
       );
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(completedEmail)) {
-        return response(400, { error: "Customer email unavailable" });
+        return response(400, { error: "Customer email unavailable" }, req);
       }
 
       const completedReference = String(completedOrder.reference ?? completedOrder.id);
@@ -197,10 +202,10 @@ Deno.serve(async (req) => {
           completionMessage,
           `benova-order-completed-${completedReference}`,
         );
-        return response(200, { success: true, email_id: result.id ?? null });
+        return response(200, { success: true, email_id: result.id ?? null }, req);
       } catch (error) {
         console.error("Order completion email failed:", error);
-        return response(502, { error: "Completion email failed", retryable: true });
+        return response(502, { error: "Completion email failed", retryable: true }, req);
       }
     }
 
@@ -218,7 +223,7 @@ Deno.serve(async (req) => {
       !access ||
       (Array.isArray(access) && access.length === 0)
     ) {
-      return response(403, { error: "Order access denied" });
+      return response(403, { error: "Order access denied" }, req);
     }
 
     const { data: order, error: orderError } = await supabase
@@ -228,7 +233,7 @@ Deno.serve(async (req) => {
       .single();
 
     if (orderError || !order) {
-      return response(404, { error: "Order not found" });
+      return response(404, { error: "Order not found" }, req);
     }
 
     const details = order.order_details ?? {};
@@ -237,7 +242,7 @@ Deno.serve(async (req) => {
     const serviceName = String(details.service_name ?? "Sèvis Benova Digital");
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
-      return response(400, { error: "Customer email unavailable" });
+      return response(400, { error: "Customer email unavailable" }, req);
     }
 
     const headers = {
@@ -302,7 +307,7 @@ Deno.serve(async (req) => {
         error: "Admin email failed",
         code: "ADMIN_EMAIL_FAILED",
         retryable: true,
-      });
+      }, req);
     }
 
     try {
@@ -319,11 +324,11 @@ Deno.serve(async (req) => {
         admin_email_sent: true,
         admin_email_id: adminEmailId ?? null,
         retryable: true,
-      });
+      }, req);
     }
 
-    return response(200, { success: true });
+    return response(200, { success: true }, req);
   } catch {
-    return response(500, { error: "Unexpected server error" });
+    return response(500, { error: "Unexpected server error" }, req);
   }
 });
