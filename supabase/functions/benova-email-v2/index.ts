@@ -4,7 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 function corsHeaders(req: Request) {
   const origin = req.headers.get("Origin") ?? "";
   const allowed = origin === "https://benova-digital.com" ||
-    /^https:\/\/deploy-preview-\d+--benovadigital\.netlify\.app$/.test(origin);
+    /^https:\/\/deploy-preview-\d+--benova-digital\.netlify\.app$/.test(origin);
   return {
     ...(allowed ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } : {}),
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
