@@ -126,7 +126,7 @@ Deno.serve(async (req) => {
 
     if (isCompletionAction) {
       const authHeader = req.headers.get("Authorization") ?? "";
-      const accessToken = authHeader.replace(/^Bearer\\s+/i, "").trim();
+      const accessToken = authHeader.replace(/^Bearer\s+/i, "").trim();
       if (!accessToken) return response(401, { error: "Authentication required" });
 
       const { data: authData, error: authError } = await supabase.auth.getUser(accessToken);
@@ -166,7 +166,7 @@ Deno.serve(async (req) => {
       const completedService = String(
         completedDetails.service_name ?? completedDetails.service ?? completedDetails.product_name ?? "Sèvis Benova Digital",
       );
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(completedEmail)) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(completedEmail)) {
         return response(400, { error: "Customer email unavailable" });
       }
 
