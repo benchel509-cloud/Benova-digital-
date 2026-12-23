@@ -1136,6 +1136,8 @@ function fallbackCopy(value,done){const el=document.createElement('textarea');el
       const serviceName=d.service_name||d.service||d.product_name||d.service_key||"Sèvis";
       const extraDetails=Object.entries(d).filter(([k,v])=>!['customer_name','full_name','name','customer_phone','phone','telephone','customer_email','email','client_email','service_name','service','product_name','service_key'].includes(k)&&v!==null&&v!==undefined&&String(v).trim()!=="").map(([k,v])=>`${k.replace(/_/g," ")}: ${typeof v==="object"?JSON.stringify(v):String(v)}`).join(" • ");
       const current=String(o.status||"An atant peman");
+      const normalizedStatus=current.normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();
+      const isCompleted=["konplete","complete","completed","terminee"].includes(normalizedStatus);
       const allStatuses=["An atant peman","Peman an verifikasyon","Peman konfime","An tretman","Konplete","Refize"];
       const permitted=allStatuses;
       let phoneDigits=String(customerPhone).replace(/\\D/g,"");
@@ -1168,7 +1170,7 @@ function fallbackCopy(value,done){const el=document.createElement('textarea');el
           <small>Estati: ${safeText(current)} • ${safeText(o.created_at?new Date(o.created_at).toLocaleString():"")}</small>
           ${whatsappLink?`<a class="btn" style="display:inline-block;text-decoration:none;background:#168653;color:#fff;margin-top:8px" href="${whatsappLink}" target="_blank" rel="noopener noreferrer">Contacter le client sur WhatsApp</a>`:`<small>Numéro du client indisponible sur WhatsApp.</small>`}
         </div>
-        <div><label class="admin-note" for="st-${safeText(o.id)}">Chwazi estati kòmand lan</label><select class="order-status" id="st-${safeText(o.id)}" data-current="${safeText(current)}">${allStatuses.map(st=>`<option value="${safeText(st)}" ${current===st?"selected":""} ${permitted.includes(st)?"":"disabled"}>${safeText(st)}</option>`).join("")}</select><button class="btn primary" type="button" onclick="saveOrderStatus('${safeText(o.id)}',this)">Mete ajou</button>${true?`<button class="btn outline" type="button" onclick="retryCompletionEmail('${safeText(o.id)}',this)">Voye imel fini an ankò</button>`:""}</div>
+        <div><label class="admin-note" for="st-${safeText(o.id)}">Chwazi estati kòmand lan</label><select class="order-status" id="st-${safeText(o.id)}" data-current="${safeText(current)}">${allStatuses.map(st=>`<option value="${safeText(st)}" ${current===st?"selected":""} ${permitted.includes(st)?"":"disabled"}>${safeText(st)}</option>`).join("")}</select><button class="btn primary" type="button" onclick="saveOrderStatus('${safeText(o.id)}',this)">Mete ajou</button>${isCompleted?`<button class="btn outline" type="button" onclick="retryCompletionEmail('${safeText(o.id)}',this)">Voye imel fini an ankò</button>`:""}</div>
       </div>`;
     }).join("");
   }
